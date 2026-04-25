@@ -1,5 +1,4 @@
 #include "defs.h"
-#include <stdio.h>
 
 #define LEN(arr) (sizeof(arr) / sizeof(arr[0]))
 
@@ -63,32 +62,3 @@ static int isdigit_(char i) {
 static inline bool is_alnum_or_underscore(int ch) {
   return isalnum(ch) || ch == '_';
 };
-
-// only exact matches
-// retuns true/false
-static int slicecmp_str(const struct slice *sl, const char *str) {
-  for (int i = 0; i < sl->length; i++) {
-    if (sl->start[i] != str[i]) {
-      return 0;
-    }
-  }
-  return str[sl->length] == '\0';
-}
-
-static int slicecmp(const struct slice *sl1, const struct slice *sl2) {
-  for (int i = 0; i < sl1->length; i++) {
-    if (sl1->start[i] != sl2->start[i]) {
-      return 0;
-    }
-  }
-  return sl1->length == sl2->length;
-}
-
-// TODO static char[] slice_to_str(const struct slice *sl) {}
-
-// print slice -- refactor when do slice_to_str
-static void printslice(const struct slice *sl) {
-  for (int i = 0; i < sl->length; i++) {
-    printf("%c", sl->start[i]);
-  }
-}
