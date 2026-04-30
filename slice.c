@@ -1,3 +1,5 @@
+#pragma once
+
 #include "defs.h"
 #include "stdio.h"
 
@@ -33,4 +35,8 @@ static void printslice(const struct slice *sl) {
   for (int i = 0; i < sl->length; i++) {
     printf("%c", sl->start[i]);
   }
+}
+
+static int issliceempty(const struct slice *sl) {
+  return (sl->start == NULL && sl->length == 0);
 }
