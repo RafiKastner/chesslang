@@ -1,4 +1,6 @@
 #include "defs.h"
+#include "dynamic.c"
+#include "slice.c"
 #include "utils.c"
 #include <stdio.h>
 
@@ -16,7 +18,7 @@ static char read(struct lexer *l) {
   l->ch = peek(l);
 
   l->pos = l->read_pos;
-  l->read_pos += 1;
+  l->read_pos++;
 
   return l->ch;
 }
@@ -58,9 +60,8 @@ struct slice extract(struct lexer *l, bool skip_first, int (*check)(int)) {
 /* Return next token */
 static struct token next_token(struct lexer *l) {
   skip(l);
-
   switch (l->ch) {
-  case (EOF):
+  case ('\0'):
     read(l);
     return (struct token){.kind = END};
   case ('='):
@@ -73,32 +74,46 @@ static struct token next_token(struct lexer *l) {
     read(l);
     return (struct token){.kind = LESS_THAN};
   case (':'):
+    read(l);
     return (struct token){.kind = LABEL,
-                          .val = extract(l, true, is_alnum_or_underscore)};
+                          .value = extract(l, true, is_alnum_or_underscore)};
   default:
     if (isdigit(l->ch)) {
       struct slice value = extract(l, false, isdigit);
-      return (struct token){.kind = INT, .val = value};
-    } else if (isalnum(l->ch) || l->ch == '_') {
+      return (struct token){.kind = INT, .value = value};
+    } else if (is_alnum_or_underscore(l->ch)) {
       struct slice word = extract(l, false, is_alnum_or_underscore);
-      if (slicecmp_str(&word, "input") == 0) {
+      if (slicecmp_str(&word, "input")) {
         return (struct token){.kind = INPUT};
-      } else if (slicecmp_str(&word, "output") == 0) {
+      } else if (slicecmp_str(&word, "output")) {
         return (struct token){.kind = OUTPUT};
-      } else if (slicecmp_str(&word, "goto") == 0) {
+      } else if (slicecmp_str(&word, "goto")) {
         return (struct token){.kind = GOTO};
-      } else if (slicecmp_str(&word, "if") == 0) {
+      } else if (slicecmp_str(&word, "if")) {
         return (struct token){.kind = IF};
-      } else if (slicecmp_str(&word, "then") == 0) {
+      } else if (slicecmp_str(&word, "then")) {
         return (struct token){.kind = THEN};
       } else {
-        return (struct token){.kind = IDENT, .val = word};
+        return (struct token){.kind = IDENT, .value = word};
       };
     } else {
       struct slice value = {.start = &l->buffer[l->pos], .length = 1};
 
       //? idk if this ^ works to return the invalid string
-      return (struct token){.kind = INVALID, .val = value};
+      return (struct token){.kind = INVALID, .value = value};
     };
   }
+}
+
+int tokenize(char *buffer, unsigned int length, struct TokenArray *tokens) {
+  struct lexer lexer;
+  lexer_init(&lexer, buffer, length);
+  struct token tok;
+  do {
+    tok = next_token(&lexer);
+    // print_token(&tok);
+    AppendToken(tokens, tok);
+  } while (tok.kind != END);
+
+  return 0;
 }
