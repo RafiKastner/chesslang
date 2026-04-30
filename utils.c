@@ -1,8 +1,12 @@
+#pragma once
+
 #include "defs.h"
+#include "slice.c"
+#include <stdio.h>
 
 #define LEN(arr) (sizeof(arr) / sizeof(arr[0]))
 
-const char *show_token(enum token_kind kind) {
+const char *show_token_kind(enum token_kind kind) {
   switch (kind) {
   case IDENT:
     return "ident";
@@ -31,6 +35,17 @@ const char *show_token(enum token_kind kind) {
   case END:
     return "end";
   }
+}
+
+void print_token(struct token *tok) {
+  const char *kind = show_token_kind(tok->kind);
+  printf("%s", kind);
+  if (!issliceempty(&tok->value)) {
+    printf(" (");
+    printslice(&tok->value);
+    printf(")");
+  }
+  printf("\n");
 }
 
 static int isalpha_(int ch) {
